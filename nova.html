@@ -1,0 +1,1807 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nova Studio · Futurista</title>
+  <style>
+    :root {
+      --bg: #070a12;
+      --panel: rgba(13, 20, 36, 0.88);
+      --panel-2: rgba(20, 30, 52, 0.92);
+      --text: #f3f7ff;
+      --muted: #8fa2c4;
+      --line: rgba(110, 168, 255, 0.22);
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --violet: #a855f7;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 520px at 10% -10%, rgba(34, 211, 238, 0.16), transparent 60%),
+        radial-gradient(850px 540px at 92% 0%, rgba(168, 85, 247, 0.16), transparent 60%),
+        linear-gradient(180deg, #060911 0%, #0a1020 100%);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra superior grande y futurista */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      padding: 18px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.04em;
+    }
+    .brand-orb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.85);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      flex: 1;
+      justify-content: flex-end;
+    }
+    input, select, button {
+      font: inherit;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 12px 16px;
+      font-size: 14px;
+      min-height: 46px;
+    }
+    input[type="password"] {
+      width: min(340px, 100%);
+      border-color: rgba(34, 211, 238, 0.35);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+    }
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease;
+    }
+    button:hover {
+      transform: translateY(-1px);
+      border-color: var(--cyan);
+      box-shadow: 0 6px 20px rgba(34, 211, 238, 0.15);
+    }
+    button.primary {
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      border-color: transparent;
+      color: #fff;
+    }
+    button.cyan {
+      background: linear-gradient(135deg, #0891b2, #2563eb);
+      border-color: transparent;
+      color: #fff;
+    }
+    button.success {
+      background: linear-gradient(135deg, #16a34a, #0d9488);
+      border-color: transparent;
+      color: #fff;
+    }
+    .status {
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .modes-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modes { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      min-height: 38px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .chip[aria-pressed="true"] {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.25), rgba(168, 85, 247, 0.35));
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.25);
+    }
+
+    /* Espacio de trabajo */
+    .workspace {
+      max-width: 1280px;
+      width: 100%;
+      margin: 22px auto 34px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 76vh;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+    .chat {
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+    .msg {
+      padding: 13px 15px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .msg.user {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(168, 85, 247, 0.22));
+      border-color: rgba(34, 211, 238, 0.4);
+      align-self: flex-end;
+      max-width: 92%;
+    }
+    .msg-meta { font-size: 11px; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .composer {
+      display: flex;
+      gap: 10px;
+      padding: 14px;
+      border-top: 1px solid var(--line);
+      background: rgba(8, 12, 22, 0.85);
+    }
+    .composer input { flex: 1; }
+
+    /* Láminas futuristas */
+    .deck-panel { display: flex; flex-direction: column; gap: 20px; }
+    .deck-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px 22px;
+    }
+    .deck-header h1 { margin: 0; font-size: 19px; letter-spacing: 0.01em; }
+    .deck-header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+    .slide-card {
+      position: relative;
+      background: linear-gradient(145deg, #0c1426 0%, #111b33 55%, #181330 100%);
+      color: #f4f7ff;
+      border-radius: 24px;
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      min-height: 390px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+    .slide-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 5px;
+      background: linear-gradient(180deg, var(--cyan), var(--violet));
+    }
+    @media (max-width: 760px) {
+      .slide-card { grid-template-columns: 1fr; }
+    }
+    .slide-body {
+      padding: 32px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .slide-kicker {
+      display: inline-flex;
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--cyan);
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+    .slide-title { margin: 12px 0 6px; font-size: 29px; line-height: 1.12; letter-spacing: -0.02em; }
+    .slide-sub { margin: 0; font-size: 14.5px; color: #b8c7e6; }
+    .slide-list {
+      margin: 14px 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #e6efff;
+    }
+    .slide-foot {
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .slide-media {
+      position: relative;
+      background: #090e1a;
+      min-height: 280px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+    .slide-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      flex: 1;
+    }
+    .media-bar {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+      background: rgba(7, 10, 18, 0.82);
+      backdrop-filter: blur(8px);
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .media-bar button, .media-bar label {
+      min-height: 32px;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      background: rgba(34, 211, 238, 0.14);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    @page { size: landscape; margin: 10mm; }
+    @media print {
+      body { background: #070a12; }
+      .topbar, .panel, .deck-header, .media-bar { display: none !important; }
+      .workspace { display: block; max-width: none; margin: 0; padding: 0; }
+      .deck-panel { gap: 0; }
+      .slide-card {
+        box-shadow: none;
+        border-radius: 0;
+        page-break-after: always;
+        break-after: page;
+        min-height: 82vh;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+
+
+
+
+<style id="nova-gemini-ui">
+  :root{--nova-sb:270px}
+  body{padding-left:var(--nova-sb)!important;padding-bottom:105px!important}
+  #novaSidebar{
+    position:fixed;top:0;left:0;bottom:0;width:var(--nova-sb);
+    background:#0c1120;border-right:1px solid rgba(255,255,255,.1);
+    display:flex;flex-direction:column;gap:10px;padding:14px 12px;z-index:9990
+  }
+  #novaNewChat{
+    width:100%;padding:11px 14px;border-radius:12px;
+    border:1px solid rgba(124,92,255,.55);background:rgba(124,92,255,.18);
+    color:#eef2ff;font-weight:700;font-size:14px;cursor:pointer;text-align:left
+  }
+  #novaNewChat:hover{background:rgba(124,92,255,.32)}
+  #novaChatListTitle{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;padding:4px 6px 0}
+  #novaChatList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+  .nova-chat-row{display:flex;align-items:center;gap:6px}
+  .nova-chat-btn{
+    flex:1;padding:9px 10px;border-radius:10px;border:1px solid transparent;
+    background:transparent;color:#cbd5e1;font-size:13px;text-align:left;
+    cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .nova-chat-btn.active,.nova-chat-btn:hover{background:#162038;border-color:rgba(124,92,255,.4);color:#fff}
+  .nova-chat-del{
+    border:0;background:transparent;color:#64748b;cursor:pointer;padding:6px;border-radius:8px;font-size:12px
+  }
+  .nova-chat-del:hover{color:#f87171;background:rgba(248,113,113,.12)}
+  #novaThread{
+    max-width:860px;margin:20px auto 18px;padding:0 18px;
+    display:flex;flex-direction:column;gap:12px
+  }
+  .nova-msg{padding:12px 15px;border-radius:12px;font-size:14px;line-height:1.5;white-space:pre-wrap}
+  .nova-msg.user{align-self:flex-end;background:#1d2b4d;color:#f1f5f9;max-width:80%}
+  .nova-msg.ai{align-self:flex-start;background:#11182c;border:1px solid rgba(255,255,255,.09);color:#e2e8f0;max-width:92%}
+  .nova-empty-state{
+    text-align:center;color:#94a3b8;padding:48px 18px 18px;font-size:15px
+  }
+  .nova-empty-state strong{color:#eef2ff;font-size:20px;display:block;margin-bottom:6px}
+  /* Oculta la barra vieja y la vista de láminas cuando no hay láminas activas */
+  .nova-hidden{display:none!important}
+  #novaBar{
+    position:fixed;bottom:16px;left:calc(var(--nova-sb) + (100% - var(--nova-sb))/2);
+    transform:translateX(-50%);width:min(700px,calc(100% - var(--nova-sb) - 32px));
+    display:flex;align-items:center;gap:10px;padding:8px 10px 8px 18px;
+    background:#121829;border:1px solid rgba(124,92,255,.65);border-radius:999px;
+    box-shadow:0 12px 32px rgba(0,0,0,.6);z-index:99999
+  }
+  #novaBarInput{flex:1;border:0;background:transparent;color:#eef2ff;font-size:15px;outline:none;min-height:36px}
+  #novaBarInput::placeholder{color:#94a3b8}
+  #novaBarBtn{
+    border:0;border-radius:999px;padding:10px 20px;
+    background:linear-gradient(135deg,#7c5cff,#6366f1);color:#fff;font-weight:700;cursor:pointer
+  }
+  @media (max-width:820px){
+    :root{--nova-sb:0px}
+    #novaSidebar{display:none}
+    #novaBar{left:50%;width:92vw}
+  }
+</style>
+<style id="nova-modes-dd-css">
+  #novaModesDDWrap{
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    margin:6px 0;
+    z-index:9995;
+  }
+  #novaModesDDBtn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:7px 14px;
+    border-radius:999px;
+    border:1px solid rgba(124,92,255,.65);
+    background:#121a30;
+    color:#eef2ff;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    transition:background .15s, border-color .15s;
+  }
+  #novaModesDDBtn:hover{background:#1a2544;border-color:#8b5cf6}
+  #novaModesDDBtn .nm-ico{
+    width:20px;height:20px;border-radius:6px;
+    display:grid;place-items:center;
+    background:rgba(124,92,255,.28);font-size:12px
+  }
+  #novaModesDDMenu{
+    display:none;
+    position:absolute;
+    top:calc(100% + 6px);
+    left:0;
+    min-width:255px;
+    padding:6px;
+    border-radius:14px;
+    background:#0f1526;
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 16px 36px rgba(0,0,0,.65);
+    z-index:99999;
+  }
+  #novaModesDDMenu.open{display:flex;flex-direction:column;gap:4px}
+  .nm-item{
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 10px;
+    border:0;
+    border-radius:10px;
+    background:transparent;
+    color:#e2e8f0;
+    text-align:left;
+    cursor:pointer;
+    font-size:13px;
+  }
+  .nm-item:hover,.nm-item.active{background:rgba(124,92,255,.24);color:#fff}
+  .nm-thumb{
+    width:26px;height:26px;border-radius:7px;
+    display:grid;place-items:center;
+    font-size:13px;flex:0 0 26px;
+    border:1px solid rgba(255,255,255,.12);
+  }
+  .nm-text strong{display:block;text-transform:capitalize;font-size:13px;line-height:1.15}
+  .nm-text small{display:block;color:#94a3b8;font-size:11px;line-height:1.2}
+  .nm-old-hidden{display:none!important}
+</style>
+<style id="nova-chat-style-fix">
+  /* Hace las respuestas de la IA limpias y cómodas de leer estilo Gemini */
+  .msg, .message, [class*="msg"], [class*="bubble"], .nova-msg {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+    font-size: 15px !important;
+    line-height: 1.6 !important;
+    letter-spacing: 0.01em !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    max-width: 760px !important;
+  }
+  /* Oculta el bloque feo de ```json en pantalla si es respuesta de diapositivas */
+  .nova-json-clean {
+    background: #11182c !important;
+    border: 1px solid rgba(124,92,255,.35) !important;
+    border-radius: 14px !important;
+    padding: 14px 16px !important;
+    color: #e2e8f0 !important;
+  }
+  .nova-json-clean strong { color: #a78bfa !important; }
+</style>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#7c5cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NOVA">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand"><span class="brand-orb"></span><span>NOVA STUDIO</span></div>
+      <div class="controls">
+        <select id="modelSelect" title="Núcleo Nova">
+          <option value="gemini-3.5-flash-lite" selected>NOVA</option>
+          <option value="gemini-2.5-flash">NOVA PRO</option>
+          <option value="gemini-3.5-flash-lite">NOVA PLUS</option>
+        </select>
+        <input id="apiKeyInput" type="password" placeholder="Pega tu API key de Google AI Studio" autocomplete="off" />
+        <button id="saveKeyBtn" class="cyan" type="button">Guardar clave</button>
+        <span id="keyStatus" class="status">Sin clave</span>
+        <button id="pdfBtn" class="success" type="button">Exportar PDF</button>
+        <button id="clearBtn" type="button">Limpiar</button>
+      </div>
+    </div>
+    <div class="modes-bar">
+      <div class="modes" role="tablist">
+        <button class="chip" data-mode="diapositivas" aria-pressed="true">diapositivas</button>
+        <button class="chip" data-mode="estudio" aria-pressed="false">estudio</button>
+        <button class="chip" data-mode="decision" aria-pressed="false">decision</button>
+        <button class="chip" data-mode="entregas" aria-pressed="false">entregas</button>
+        <button class="chip" data-mode="spec" aria-pressed="false">spec</button>
+        <button class="chip" data-mode="licenciado" aria-pressed="false">licenciado</button>
+      </div>
+      <span class="status">Barra ampliada · Láminas listas para PDF horizontal</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="panel" aria-label="Chat">
+      <div id="chat" class="chat"></div>
+      <form id="form" class="composer">
+        <input id="prompt" type="text" placeholder="Escribe un tema (ej: café de especialidad)..." required autocomplete="off" />
+        <button class="primary" type="submit">Enviar</button>
+      </form>
+    </section>
+
+    <section class="deck-panel" aria-label="Láminas">
+      <div class="deck-header">
+        <div>
+          <h1 id="deckTitle">Vista de láminas</h1>
+          <p id="deckMeta">Genera un tema en modo diapositivas o carga un ejemplo.</p>
+        </div>
+        <button id="demoBtn" class="cyan" type="button">Cargar ejemplo (Café)</button>
+      </div>
+      <div id="slides"></div>
+    </section>
+  </main>
+
+  <script>
+    const KEY_STORAGE = "nova_gemini_key_v1";
+    const STATE_STORAGE = "nova_studio_v3";
+    const apiInput = document.getElementById("apiKeyInput");
+    const saveKeyBtn = document.getElementById("saveKeyBtn");
+    const keyStatus = document.getElementById("keyStatus");
+    const modelSelect = document.getElementById("modelSelect");
+    const chatEl = document.getElementById("chat");
+    const formEl = document.getElementById("form");
+    const inputEl = document.getElementById("prompt");
+    const slidesEl = document.getElementById("slides");
+    const deckTitleEl = document.getElementById("deckTitle");
+    const deckMetaEl = document.getElementById("deckMeta");
+    const chips = [...document.querySelectorAll(".chip")];
+
+    let apiKey = localStorage.getItem(KEY_STORAGE) || "";
+    apiInput.value = apiKey;
+    const syncKeyStatus = () => { keyStatus.textContent = apiKey ? "Clave lista" : "Sin clave"; };
+    syncKeyStatus();
+
+    saveKeyBtn.addEventListener("click", () => {
+      apiKey = apiInput.value.trim();
+      if (apiKey) localStorage.setItem(KEY_STORAGE, apiKey);
+      else localStorage.removeItem(KEY_STORAGE);
+      syncKeyStatus();
+    });
+
+    let state = JSON.parse(localStorage.getItem(STATE_STORAGE) || "null") || {
+      mode: "diapositivas",
+      messages: [],
+      slides: []
+    };
+
+    function saveState() {
+      localStorage.setItem(STATE_STORAGE, JSON.stringify({
+        mode: state.mode,
+        messages: state.messages.slice(-40),
+        slides: state.slides.slice(0, 12)
+      }));
+    }
+
+    function setMode(m) {
+      state.mode = m;
+      chips.forEach(c => c.setAttribute("aria-pressed", String(c.dataset.mode === m)));
+      saveState();
+    }
+    chips.forEach(c => c.addEventListener("click", () => setMode(c.dataset.mode)));
+    setMode(state.mode || "diapositivas");
+
+    function fallbackSvg(query, idx) {
+      const safe = (query || "Lámina").replace(/[<>&"]/g, "");
+      const palettes = [
+        ["#0c162c", "#22d3ee"],
+        ["#18102c", "#c084fc"],
+        ["#0b2226", "#34d399"],
+        ["#241226", "#f472b6"]
+      ];
+      const [bg, fg] = palettes[idx % palettes.length];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="${bg}"/><text x="50%" y="47%" dominant-baseline="middle" text-anchor="middle" fill="${fg}" font-family="Segoe UI,sans-serif" font-size="38" font-weight="700">${safe}</text><text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" fill-opacity="0.72" font-family="Segoe UI,sans-serif" font-size="18">Nova Visual · Lámina ${idx + 1}</text></svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function queryToImageUrl(query, idx) {
+      const clean = encodeURIComponent((query || "futuristic editorial").trim());
+      return `https://loremflickr.com/800/600/${clean}?lock=${idx + 21}`;
+    }
+
+    function renderChat() {
+      chatEl.innerHTML = "";
+      for (const m of state.messages) {
+        const div = document.createElement("div");
+        div.className = `msg ${m.role}`;
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        meta.textContent = `${m.role === "user" ? "Tú" : "Nova"} · ${m.mode || state.mode}`;
+        const body = document.createElement("div");
+        body.textContent = m.text;
+        div.append(meta, body);
+        chatEl.appendChild(div);
+      }
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function renderSlides() {
+      slidesEl.innerHTML = "";
+      const list = state.slides || [];
+      deckTitleEl.textContent = list.length ? `Vista de láminas (${list.length})` : "Vista de láminas";
+      deckMetaEl.textContent = list.length
+        ? "Tarjetas listas para revisar o exportar a PDF horizontal."
+        : "Genera un tema en modo diapositivas o carga un ejemplo.";
+
+      list.forEach((s, i) => {
+        const card = document.createElement("article");
+        card.className = "slide-card";
+
+        const body = document.createElement("div");
+        body.className = "slide-body";
+
+        const top = document.createElement("div");
+        const kicker = document.createElement("div");
+        kicker.className = "slide-kicker";
+        kicker.textContent = `LÁMINA ${i + 1} / ${list.length}`;
+
+        const h2 = document.createElement("h2");
+        h2.className = "slide-title";
+        h2.textContent = s.title || `Lámina ${i + 1}`;
+
+        const sub = document.createElement("p");
+        sub.className = "slide-sub";
+        sub.textContent = s.subtitle || "";
+
+        const ul = document.createElement("ul");
+        ul.className = "slide-list";
+        (s.bullets || []).forEach(b => {
+          const li = document.createElement("li");
+          li.textContent = b;
+          ul.appendChild(li);
+        });
+        top.append(kicker, h2, sub, ul);
+
+        const foot = document.createElement("div");
+        foot.className = "slide-foot";
+        foot.innerHTML = `<span>NOVA STUDIO</span><span>${s.photoQuery || "visual"}</span>`;
+
+        body.append(top, foot);
+
+        const media = document.createElement("div");
+        media.className = "slide-media";
+
+        const img = document.createElement("img");
+        img.alt = s.title || "Imagen de lámina";
+        img.src = s.customImage || queryToImageUrl(s.photoQuery || s.title, i);
+        img.onerror = () => { img.src = fallbackSvg(s.photoQuery || s.title, i); };
+
+        const bar = document.createElement("div");
+        bar.className = "media-bar";
+
+        const label = document.createElement("label");
+        label.textContent = "Subir foto";
+        const fileInput = document.createElement("input");
+        fileInput.type = "file";
+        fileInput.accept = "image/*";
+        fileInput.hidden = true;
+        fileInput.addEventListener("change", () => {
+          const f = fileInput.files && fileInput.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            s.customImage = reader.result;
+            saveState();
+            renderSlides();
+          };
+          reader.readAsDataURL(f);
+        });
+        label.appendChild(fileInput);
+
+        const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.textContent = "Auto";
+        resetBtn.addEventListener("click", () => {
+          delete s.customImage;
+          saveState();
+          renderSlides();
+        });
+
+        bar.append(label, resetBtn);
+        media.append(img, bar);
+
+        card.append(body, media);
+        slidesEl.appendChild(card);
+      });
+    }
+
+    function parseSlidesFromText(raw, fallbackTopic) {
+      const cleaned = raw.replace(/```json|```/gi, "").trim();
+      const start = cleaned.indexOf("{");
+      const end = cleaned.lastIndexOf("}");
+      if (start !== -1 && end !== -1) {
+        try {
+          const parsed = JSON.parse(cleaned.slice(start, end + 1));
+          if (Array.isArray(parsed.slides) && parsed.slides.length) {
+            return parsed.slides.map((s, i) => ({
+              title: String(s.title || `Lámina ${i + 1}`),
+              subtitle: String(s.subtitle || ""),
+              bullets: Array.isArray(s.bullets) ? s.bullets.map(String).slice(0, 5) : [],
+              photoQuery: String(s.photoQuery || fallbackTopic || "editorial")
+            }));
+          }
+        } catch (_) {}
+      }
+      const chunks = raw.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean).slice(0, 4);
+      return chunks.map((chunk, i) => {
+        const lines = chunk.split("\n").map(l => l.replace(/^[-*•#\d.)]+\s*/, "").trim()).filter(Boolean);
+        return {
+          title: lines[0] || `Lámina ${i + 1}`,
+          subtitle: fallbackTopic || "",
+          bullets: lines.slice(1, 5),
+          photoQuery: fallbackTopic || "editorial"
+        };
+      });
+    }
+
+    async function askGemini(promptText) {
+      if (!apiKey) throw new Error("Pega tu API key arriba y pulsa Guardar clave.");
+      const model = modelSelect.value;
+      const tierLabel = modelSelect.options[modelSelect.selectedIndex]?.textContent || "NOVA";
+      const isSlides = state.mode === "diapositivas";
+      const tierHint = tierLabel === "NOVA PRO"
+        ? "Profundiza con más detalle técnico y matices."
+        : tierLabel === "NOVA PLUS"
+          ? "Responde con enfoque estructurado, ejemplos prácticos y síntesis clara."
+          : "Responde de forma ágil y directa.";
+      const systemText = isSlides
+        ? `Eres un diseñador de presentaciones futuristas. ${tierHint} Responde ÚNICAMENTE con JSON válido:
+{"slides":[{"title":"...","subtitle":"...","bullets":["...","...","..."],"photoQuery":"2-3 palabras en inglés del tema exacto"}]}
+Genera entre 3 y 5 láminas coherentes con el tema del usuario.`
+        : `${tierHint} ` + ({
+            estudio: "Explica con claridad, ejemplos concretos y 2 preguntas al final.",
+            decision: "Resume opciones, pros, contras y recomendación.",
+            entregas: "Entrega plan con pasos, responsables y criterios de aceptación.",
+            spec: "Redacta especificación técnica clara y concisa.",
+            licenciado: "Responde con rigor legal, supuestos y riesgos."
+          }[state.mode] || "Responde con claridad.");
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemText }] },
+          contents: [{ role: "user", parts: [{ text: promptText }] }]
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim() || "Sin respuesta.";
+    }
+
+    document.getElementById("demoBtn").addEventListener("click", () => {
+      state.slides = [
+        {
+          title: "Café de especialidad",
+          subtitle: "Origen, tueste y trazabilidad",
+          bullets: [
+            "Puntaje SCA superior a 80 puntos sin defectos primarios.",
+            "Altitud y microclima definen dulzor, acidez y cuerpo.",
+            "Tueste claro a medio preserva notas florales o frutales."
+          ],
+          photoQuery: "specialty coffee beans pour over"
+        },
+        {
+          title: "Métodos de extracción",
+          subtitle: "Controlar tiempo, molienda y temperatura",
+          bullets: [
+            "V60 / Chemex: taza limpia y aromática.",
+            "Prensa francesa: mayor cuerpo y aceites naturales.",
+            "Espresso: presión alta para crema densa y balance."
+          ],
+          photoQuery: "coffee brewing barista"
+        }
+      ];
+      saveState();
+      renderSlides();
+    });
+
+    document.getElementById("pdfBtn").addEventListener("click", () => window.print());
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      state.messages = [];
+      state.slides = [];
+      saveState();
+      renderChat();
+      renderSlides();
+    });
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text) return;
+      inputEl.value = "";
+      state.messages.push({ role: "user", mode: state.mode, text });
+      const pending = { role: "assistant", mode: state.mode, text: "Pensando..." };
+      state.messages.push(pending);
+      renderChat();
+
+      try {
+        const reply = await askGemini(text);
+        pending.text = reply;
+        if (state.mode === "diapositivas") {
+          state.slides = parseSlidesFromText(reply, text);
+          renderSlides();
+        }
+      } catch (err) {
+        pending.text = `Error: ${err.message}`;
+      }
+      saveState();
+      renderChat();
+    });
+
+    renderChat();
+    renderSlides();
+  </script>
+
+
+
+
+
+
+
+<aside id="novaSidebar">
+  <button id="novaNewChat" type="button">+ Nuevo chat</button>
+  <div id="novaChatListTitle">Chats guardados</div>
+  <div id="novaChatList"></div>
+</aside>
+<div id="novaBar">
+  <input id="novaBarInput" type="text" placeholder="Preguntarle a NOVA" autocomplete="off" />
+  <button id="novaBarBtn" type="button">Enviar</button>
+</div>
+<script id="nova-gemini-ui-js">
+(function(){
+  const KEY="nova_gemini_chats_v2";
+  let state=loadState();
+
+  function loadState(){
+    try{
+      const d=JSON.parse(localStorage.getItem(KEY)||"null");
+      if(d && Array.isArray(d.chats) && d.chats.length) return d;
+    }catch{}
+    const id="c_"+Date.now();
+    return {activeId:id,chats:[{id,title:"Nuevo chat",messages:[],showSlides:false}]};
+  }
+  function saveState(){
+    try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}
+  }
+  function activeChat(){
+    return state.chats.find(c=>c.id===state.activeId)||state.chats[0];
+  }
+
+  // Oculta la barra vieja "Escribe un tema..." para que solo quede la flotante
+  function hideOldBar(){
+    document.querySelectorAll("input[type='text'], textarea").forEach(el=>{
+      if(el.id==="novaBarInput" || el.closest("header") || el.type==="password" || /clave|key|api/i.test(el.id+el.name+el.placeholder)) return;
+      const box = el.closest("form") || el.parentElement;
+      if(box && !box.closest("#novaBar")){
+        box.classList.add("nova-hidden");
+      }
+    });
+  }
+
+  // Muestra/oculta la sección de "Vista de láminas" según el chat activo
+  function syncSlidesVisibility(){
+    const ch = activeChat();
+    const show = !!(ch && ch.showSlides);
+    document.querySelectorAll("main > div, main > section").forEach(el=>{
+      if(el.id==="novaThread") return;
+      const txt=(el.textContent||"");
+      if(/Vista de l[áa]minas|L[ÁA]MINA\s*1|Café de especialidad/i.test(txt)){
+        el.classList.toggle("nova-hidden", !show);
+      }
+    });
+  }
+
+  function ensureThread(){
+    let t=document.getElementById("novaThread");
+    if(!t){
+      t=document.createElement("div"); t.id="novaThread";
+      const main=document.querySelector("main")||document.body;
+      main.insertBefore(t,main.firstChild);
+    }
+    return t;
+  }
+
+  function render(){
+    hideOldBar();
+    const list=document.getElementById("novaChatList");
+    if(list){
+      list.innerHTML="";
+      state.chats.forEach(ch=>{
+        const row=document.createElement("div"); row.className="nova-chat-row";
+        const b=document.createElement("button"); b.type="button";
+        b.className="nova-chat-btn"+(ch.id===state.activeId?" active":"");
+        b.textContent=ch.title||"Nuevo chat";
+        b.onclick=()=>{state.activeId=ch.id;saveState();render();};
+        const del=document.createElement("button"); del.type="button";
+        del.className="nova-chat-del"; del.textContent="✕"; del.title="Borrar";
+        del.onclick=(e)=>{
+          e.stopPropagation();
+          state.chats=state.chats.filter(x=>x.id!==ch.id);
+          if(!state.chats.length){
+            const id="c_"+Date.now();
+            state.chats=[{id,title:"Nuevo chat",messages:[],showSlides:false}];
+            state.activeId=id;
+          } else if(state.activeId===ch.id){
+            state.activeId=state.chats[0].id;
+          }
+          saveState();render();
+        };
+        row.append(b,del); list.appendChild(row);
+      });
+    }
+    const thread=ensureThread();
+    const ch=activeChat();
+    thread.innerHTML="";
+    if(!ch.messages || !ch.messages.length){
+      thread.innerHTML='<div class="nova-empty-state"><strong>¿En qué te ayudo hoy?</strong>Escribe abajo en "Preguntarle a NOVA" para empezar.</div>';
+    } else {
+      ch.messages.forEach(m=>{
+        const d=document.createElement("div");
+        d.className="nova-msg "+(m.role==="user"?"user":"ai");
+        d.textContent=m.text;
+        thread.appendChild(d);
+      });
+    }
+    syncSlidesVisibility();
+  }
+
+  document.getElementById("novaNewChat").onclick=function(){
+    saveState();
+    const id="c_"+Date.now();
+    state.chats.unshift({id,title:"Nuevo chat",messages:[],showSlides:false});
+    state.activeId=id;
+    saveState();render();
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+
+  function sendPrompt(){
+    const inp=document.getElementById("novaBarInput");
+    const text=(inp.value||"").trim();
+    if(!text) return;
+    const ch=activeChat();
+    if(!ch.messages.length) ch.title=text.slice(0,34);
+    ch.messages.push({role:"user",text});
+
+    // Solo muestra el panel de "Vista de láminas" si el usuario pide lámina/diapositiva
+    if(/l[áa]mina|diapositiva|presentaci[óo]n|slide/i.test(text)){
+      ch.showSlides=true;
+    }
+
+    const orig=[...document.querySelectorAll("input[type='text'], textarea")].find(el=>
+      el.id!=="novaBarInput" && !el.closest("header") && el.type!=="password" && !/clave|key|api/i.test(el.id+el.name+el.placeholder)
+    );
+    const origBtn=[...document.querySelectorAll("button")].find(b=>
+      !b.closest("#novaBar") && !b.closest("#novaSidebar") && /enviar/i.test(b.textContent||"")
+    );
+    if(orig){orig.value=text;orig.dispatchEvent(new Event("input",{bubbles:true}));}
+    if(origBtn){origBtn.click();}
+
+    inp.value="";
+    saveState();render();
+    window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+  }
+
+  document.getElementById("novaBarBtn").onclick=sendPrompt;
+  document.getElementById("novaBarInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendPrompt();});
+  window.addEventListener("DOMContentLoaded",render);
+  setTimeout(render,150);
+  setTimeout(render,600);
+})();
+</script>
+<script id="nova-modes-dd-js">
+(function(){
+  const MODES = [
+    { id: "diapositivas", icon: "📊", bg: "rgba(56,189,248,.22)", desc: "Láminas y PDF horizontal" },
+    { id: "estudio",      icon: "📚", bg: "rgba(52,211,153,.22)", desc: "Apuntes, guías y repaso" },
+    { id: "decision",     icon: "⚖️", bg: "rgba(251,191,36,.22)", desc: "Comparar opciones y pros/contras" },
+    { id: "entregas",     icon: "📦", bg: "rgba(244,114,182,.22)", desc: "Revisar y desarmar entregas" },
+    { id: "spec",         icon: "🛠️", bg: "rgba(167,139,250,.22)", desc: "Arquitectura y specs técnicos" },
+    { id: "licenciado",   icon: "💼", bg: "rgba(96,165,250,.22)", desc: "Enfoque legal y formal" }
+  ];
+
+  function build(){
+    if(document.getElementById("novaModesDDWrap")) return;
+    const keys = MODES.map(m => m.id);
+    const oldBtns = [...document.querySelectorAll("button, a, [role='tab']")].filter(el => {
+      if(el.closest("#novaSidebar") || el.closest("#novaBar") || el.closest("#novaModesDDWrap")) return false;
+      const t = (el.textContent || "").replace(/[^\wáéíóúñ]/gi,"").trim().toLowerCase();
+      return keys.includes(t);
+    });
+    if(!oldBtns.length) return;
+
+    const bar = oldBtns[0].parentElement;
+    oldBtns.forEach(b => b.classList.add("nm-old-hidden"));
+
+    const wrap = document.createElement("div");
+    wrap.id = "novaModesDDWrap";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "novaModesDDBtn";
+    btn.innerHTML = '<span class="nm-ico" id="nmCurIco">✨</span><span id="nmCurLabel">Modos</span><span>▾</span>';
+
+    const menu = document.createElement("div");
+    menu.id = "novaModesDDMenu";
+
+    MODES.forEach(m => {
+      const target = oldBtns.find(b => (b.textContent || "").toLowerCase().includes(m.id));
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "nm-item";
+      item.innerHTML =
+        '<span class="nm-thumb" style="background:' + m.bg + '">' + m.icon + '</span>' +
+        '<span class="nm-text"><strong>' + m.id + '</strong><small>' + m.desc + '</small></span>';
+      item.onclick = function(){
+        if(target) target.click();
+        document.getElementById("nmCurIco").textContent = m.icon;
+        document.getElementById("nmCurLabel").textContent = m.id;
+        menu.querySelectorAll(".nm-item").forEach(x => x.classList.remove("active"));
+        item.classList.add("active");
+        menu.classList.remove("open");
+      };
+      menu.appendChild(item);
+    });
+
+    btn.onclick = function(e){
+      e.stopPropagation();
+      menu.classList.toggle("open");
+    };
+    document.addEventListener("click", () => menu.classList.remove("open"));
+
+    wrap.append(btn, menu);
+    bar.insertBefore(wrap, bar.firstChild);
+  }
+
+  window.addEventListener("DOMContentLoaded", build);
+  setTimeout(build, 200);
+  setTimeout(build, 700);
+})();
+</script>
+<script id="nova-chat-style-js">
+(function(){
+  // Si una respuesta llega en formato ```json de slides, la convierte en texto legible bonito
+  function cleanJsonBubbles(){
+    document.querySelectorAll("div, p, pre, code").forEach(el => {
+      if(el.dataset.novaCleaned) return;
+      const txt = (el.textContent || "").trim();
+      if(!txt.includes('"slides"') || !txt.includes('"title"')) return;
+      // Solo procesa el nodo más interno que tenga el JSON completo
+      if(el.children.length > 2) return;
+      const match = txt.match(/\{[\s\S]*"slides"[\s\S]*\}/);
+      if(!match) return;
+      try {
+        const data = JSON.parse(match[0]);
+        if(!Array.isArray(data.slides)) return;
+        const html = data.slides.map((s, i) => {
+          const bullets = Array.isArray(s.bullets)
+            ? "<ul style='margin:6px 0 0 18px;padding:0'>" + s.bullets.map(b => "<li style='margin:3px 0'>" + b + "</li>").join("") + "</ul>"
+            : "";
+          return "<div style='margin-bottom:12px'>" +
+            "<strong>" + (i+1) + ". " + (s.title || "Lámina") + "</strong>" +
+            (s.subtitle ? "<div style='color:#94a3b8;font-size:13px'>" + s.subtitle + "</div>" : "") +
+            bullets +
+          "</div>";
+        }).join("");
+        el.innerHTML = html;
+        el.classList.add("nova-json-clean");
+        el.dataset.novaCleaned = "1";
+      } catch(e){}
+    });
+  }
+  const obs = new MutationObserver(() => cleanJsonBubbles());
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(cleanJsonBubbles, 300);
+})();
+</script>
+<script id="nova-503-retry">
+(function(){
+  if(window.__novaFetchPatched) return;
+  window.__novaFetchPatched = true;
+  const origFetch = window.fetch.bind(window);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  window.fetch = async function(input, init){
+    const delays = [1200, 2500, 4500];
+    let lastRes = null;
+    for(let attempt = 0; attempt <= delays.length; attempt++){
+      try{
+        const res = await origFetch(input, init);
+        lastRes = res;
+        if(res.status !== 503 && res.status !== 429) return res;
+        if(attempt === delays.length) return res;
+        const bar = document.getElementById("novaBarInput");
+        if(bar) bar.placeholder = `Servidor ocupado (503), reintentando (${attempt+1}/${delays.length})...`;
+        await sleep(delays[attempt]);
+      }catch(err){
+        if(attempt === delays.length) throw err;
+        await sleep(delays[attempt]);
+      }
+    }
+    return lastRes;
+  };
+
+  setInterval(()=>{
+    const bar = document.getElementById("novaBarInput");
+    if(bar && bar.placeholder.startsWith("Servidor ocupado")) bar.placeholder = "Preguntarle a NOVA";
+  }, 6000);
+})();
+</script>
+
+
+<script id="nova-send-bridge">
+(function(){
+  function findOriginalControls(){
+    const origInput = [...document.querySelectorAll("input[type='text'], textarea")].find(el =>
+      el.id !== "novaBarInput" &&
+      !el.closest("#novaBar") &&
+      !el.closest("#novaSidebar") &&
+      !el.closest("header") &&
+      el.type !== "password" &&
+      !/clave|key|api/i.test((el.id||"") + (el.name||"") + (el.placeholder||""))
+    );
+    const origBtn = [...document.querySelectorAll("button")].find(b =>
+      b.id !== "novaBarBtn" &&
+      !b.closest("#novaBar") &&
+      !b.closest("#novaSidebar") &&
+      !b.closest("header") &&
+      /enviar|send/i.test((b.textContent||"").trim())
+    );
+    return { origInput, origBtn };
+  }
+
+  function showHint(text){
+    const thread = document.getElementById("novaThread");
+    if(!thread) return;
+    const d = document.createElement("div");
+    d.className = "nova-msg ai";
+    d.style.opacity = "0.85";
+    d.textContent = text;
+    thread.appendChild(d);
+  }
+
+  function bind(){
+    const barBtn = document.getElementById("novaBarBtn");
+    const barInp = document.getElementById("novaBarInput");
+    if(!barBtn || !barInp || barBtn.dataset.bridgeOk) return;
+    barBtn.dataset.bridgeOk = "1";
+
+    function triggerSend(){
+      const val = (barInp.value || "").trim();
+      if(!val) return;
+      const { origInput, origBtn } = findOriginalControls();
+
+      if(!origInput || !origBtn){
+        showHint("⚠️ No encontré el input o botón original de envío en nova.html. Abre F12 → Console para ver si hay un error.");
+        return;
+      }
+
+      // Escribe el valor en el input original aunque esté oculto
+      const setter = Object.getOwnPropertyDescriptor(origInput.tagName === "TEXTAREA" ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype, "value")?.set;
+      if(setter) setter.call(origInput, val);
+      else origInput.value = val;
+
+      origInput.dispatchEvent(new Event("input", { bubbles: true }));
+      origInput.dispatchEvent(new Event("change", { bubbles: true }));
+
+      // Dispara el botón Enviar original
+      origBtn.disabled = false;
+      origBtn.click();
+    }
+
+    barBtn.addEventListener("click", triggerSend, true);
+    barInp.addEventListener("keydown", e => {
+      if(e.key === "Enter"){
+        e.preventDefault();
+        triggerSend();
+      }
+    }, true);
+  }
+
+  window.addEventListener("DOMContentLoaded", bind);
+  setTimeout(bind, 250);
+  setTimeout(bind, 800);
+})();
+</script>
+<script id="nova-pwa-sw">
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  }
+</script>
+<!-- NOVA_CHATS_LIMPIO_START -->
+<style>
+  .nova-chat-list { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+  .nova-chat-row { display:flex; align-items:center; gap:4px; width:100%; }
+  .nova-chat-item {
+    flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:2px;
+    text-align:left; padding:8px 10px; border-radius:8px;
+    border:1px solid rgba(148,163,184,.32); background:rgba(15,23,42,.68);
+    color:#f8fafc; cursor:pointer;
+  }
+  .nova-chat-item.active { border-color:#38bdf8; background:rgba(14,165,233,.25); }
+  .nova-chat-title { font-size:12px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .nova-chat-date { font-size:10px; color:#94a3b8; }
+  .nova-chat-btn {
+    width:26px; height:40px; border-radius:8px; border:1px solid rgba(148,163,184,.32);
+    background:rgba(15,23,42,.8); color:#e2e8f0; cursor:pointer; font-size:13px; flex:0 0 26px;
+  }
+  .nova-chat-del { border-color:rgba(248,113,113,.5); background:rgba(127,29,29,.6); color:#fecaca; }
+</style>
+<script>
+(function () {
+  const KEY = 'nova_chats_limpio_v1';
+  const fmtDate = (ts) => {
+    const d = new Date(ts || Date.now());
+    return d.toLocaleDateString([], { day: '2-digit', month: '2-digit', year: '2-digit' }) + ' ' +
+      d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  };
+  const load = () => {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{"activeId":null,"items":[]}'); }
+    catch { return { activeId: null, items: [] }; }
+  };
+  const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+
+  function findHost() {
+    const heading = [...document.querySelectorAll('*')].find(el =>
+      el.children.length === 0 && /CHATS GUARDADOS/i.test((el.textContent || '').trim())
+    );
+    if (!heading) return null;
+    let host = heading.parentElement.querySelector('[data-nova-clean-list]');
+    if (!host) {
+      host = document.createElement('div');
+      host.dataset.novaCleanList = '1';
+      host.className = 'nova-chat-list';
+      heading.insertAdjacentElement('afterend', host);
+    }
+    return host;
+  }
+
+  function findPanels() {
+    const els = [...document.querySelectorAll('main div, section div, div')].filter(el => {
+      if (el.closest('[data-nova-clean-list]') || el.querySelector('textarea, input')) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 220 && r.height > 180 && !/CHATS GUARDADOS/i.test(el.innerText || '');
+    });
+    const right = [...els].filter(el => el.getBoundingClientRect().left > window.innerWidth * 0.42)
+      .sort((a, b) => (b.clientWidth * b.clientHeight) - (a.clientWidth * a.clientHeight))[0] || null;
+    const main = [...els].filter(el => el !== right && el.getBoundingClientRect().left > window.innerWidth * 0.16)[0] || null;
+    return { main, right };
+  }
+
+  function resetChatCacheUI(targetHtml) {
+    const { main, right } = findPanels();
+    if (main) main.innerHTML = targetHtml?.mainHtml || '';
+    if (right) right.innerHTML = targetHtml?.rightHtml || '';
+
+    // Reinicia caché de conversación en globals comunes sin borrar API key
+    ['conversationHistory', 'chatHistory', 'history', 'messages'].forEach(k => {
+      if (Array.isArray(window[k])) window[k].length = 0;
+    });
+
+    const inp = document.querySelector('textarea, input[type="text"]');
+    if (inp) {
+      inp.disabled = false;
+      inp.value = '';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
+
+  function capture(state) {
+    if (!state.activeId) return state;
+    const { main, right } = findPanels();
+    const mainHtml = main ? main.innerHTML : '';
+    const rightHtml = right ? right.innerHTML : '';
+    if (!mainHtml.trim() && !rightHtml.trim()) return state;
+
+    const raw = ((right && right.innerText) || (main && main.innerText) || '').trim();
+    const line = raw.split(/\r?\n/).map(s => s.trim()).find(s => s && !/^(NOVA|TÚ|ESTUDIO|Nuevo chat)/i.test(s));
+    let item = state.items.find(x => x.id === state.activeId);
+    if (!item) {
+      item = { id: state.activeId, title: (line || 'Chat').slice(0, 28), date: Date.now(), mainHtml, rightHtml };
+      state.items.unshift(item);
+    } else {
+      item.mainHtml = mainHtml;
+      item.rightHtml = rightHtml;
+      if (line && (!item.title || item.title === 'Nuevo chat')) item.title = line.slice(0, 28);
+    }
+    save(state);
+    return state;
+  }
+
+  function render() {
+    const s = load();
+    const host = findHost();
+    if (!host) return;
+    host.innerHTML = '';
+
+    s.items.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'nova-chat-row';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nova-chat-item' + (item.id === s.activeId ? ' active' : '');
+      btn.innerHTML = `<span class="nova-chat-title">${escapeHtml(item.title || 'Chat')}</span><span class="nova-chat-date">${fmtDate(item.date)}</span>`;
+      btn.addEventListener('click', () => {
+        let cur = load();
+        if (cur.activeId && cur.activeId !== item.id) cur = capture(cur);
+        const target = cur.items.find(x => x.id === item.id);
+        if (!target) return;
+        cur.activeId = target.id;
+        save(cur);
+        resetChatCacheUI(target);
+        render();
+      });
+
+      const ren = document.createElement('button');
+      ren.type = 'button';
+      ren.className = 'nova-chat-btn';
+      ren.textContent = '✎';
+      ren.title = 'Renombrar';
+      ren.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const val = prompt('Nuevo título:', item.title || 'Chat');
+        if (val === null) return;
+        const cur = load();
+        const target = cur.items.find(x => x.id === item.id);
+        if (target) { target.title = (val.trim() || 'Chat').slice(0, 28); save(cur); render(); }
+      });
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'nova-chat-btn nova-chat-del';
+      del.textContent = '×';
+      del.title = 'Borrar';
+      del.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!confirm('¿Seguro que lo quieres borrar?')) return;
+        const cur = load();
+        cur.items = cur.items.filter(x => x.id !== item.id);
+        if (cur.activeId === item.id) {
+          const next = cur.items[0] || null;
+          cur.activeId = next ? next.id : null;
+          save(cur);
+          resetChatCacheUI(next);
+        } else {
+          save(cur);
+        }
+        render();
+      });
+
+      row.append(btn, ren, del);
+      host.appendChild(row);
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button, a, [role="button"]');
+    if (!btn || btn.closest('[data-nova-clean-list]')) return;
+    if (/^\s*\+?\s*nuevo\s*chat\s*$/i.test((btn.textContent || '').trim())) {
+      let s = capture(load());
+      const fresh = { id: 'chat_' + Date.now(), title: 'Nuevo chat', date: Date.now(), mainHtml: '', rightHtml: '' };
+      s.items.unshift(fresh);
+      s.activeId = fresh.id;
+      save(s);
+      setTimeout(() => {
+        resetChatCacheUI(null);
+        render();
+      }, 60);
+    }
+  });
+
+  const origFetch = window.fetch;
+  if (typeof origFetch === 'function') {
+    window.fetch = async function (...args) {
+      const res = await origFetch.apply(this, args);
+      setTimeout(() => {
+        const s = capture(load());
+        if (s.activeId) render();
+      }, 650);
+      return res;
+    };
+  }
+
+  window.addEventListener('load', () => {
+    const s = load();
+    if (!s.activeId) { s.activeId = 'chat_' + Date.now(); save(s); }
+    render();
+  });
+})();
+</script>
+<!-- NOVA_CHATS_LIMPIO_END -->
+<!-- NOVA_CLEAN_H_START -->
+<script>
+(function () {
+  function pruneHRow() {
+    const host = document.querySelector('[data-nova-clean-list]');
+    if (!host) return;
+    [...host.children].forEach(row => {
+      const txt = (row.textContent || '').trim();
+      if (/^h(\.{1,3})?\s*[×x]?$/i.test(txt) || (txt.startsWith('h') && txt.length <= 5 && !/^\d/.test(txt))) {
+        row.remove();
+      }
+    });
+    try {
+      const k = 'nova_chats_limpio_v1';
+      const raw = localStorage.getItem(k);
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (Array.isArray(s.items)) {
+          const antes = s.items.length;
+          s.items = s.items.filter(it => {
+            const t = (it && it.title || '').trim();
+            return !(/^h(\.{1,3})?$/i.test(t) || (t.startsWith('h') && t.length <= 3));
+          });
+          if (s.items.length !== antes) localStorage.setItem(k, JSON.stringify(s));
+        }
+      }
+    } catch {}
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button, a, [role="button"]');
+    if (!btn) return;
+    if (/^\s*\+?\s*nuevo\s*chat\s*$/i.test((btn.textContent || '').trim())) {
+      setTimeout(pruneHRow, 180);
+    }
+  }, true);
+
+  window.addEventListener('load', () => {
+    pruneHRow();
+    setTimeout(pruneHRow, 400);
+  });
+})();
+</script>
+<!-- NOVA_CLEAN_H_END -->
+<!-- NOVA_DEDUP_UI_START -->
+<script>
+(function () {
+  function cleanVisualDuplicates() {
+    // 1. Dejar solo un "Pensando..." visible si se duplicó en el panel derecho
+    const cards = [...document.querySelectorAll('div, article, section')].filter(el => {
+      const txt = (el.innerText || '').trim();
+      return /^NOVA\s*[·•-]\s*ESTUDIO\s*\n\s*Pensando\.{0,3}$/i.test(txt) && el.offsetHeight > 0 && el.offsetHeight < 220;
+    });
+    if (cards.length > 1) {
+      cards.slice(1).forEach(el => el.remove());
+    }
+
+    // 2. Quitar filas residuales cortas tipo "h.." o "N.." a la izquierda
+    const host = document.querySelector('[data-nova-clean-list]');
+    if (host) {
+      [...host.children].forEach(row => {
+        const firstBtn = row.querySelector('button');
+        const label = (firstBtn ? firstBtn.textContent : row.textContent || '').trim();
+        if (/^(h|n)(\.{1,3})?$/i.test(label)) row.remove();
+      });
+    }
+  }
+
+  const obs = new MutationObserver(() => {
+    clearTimeout(window.__novaDedupTimer);
+    window.__novaDedupTimer = setTimeout(cleanVisualDuplicates, 80);
+  });
+
+  window.addEventListener('load', () => {
+    cleanVisualDuplicates();
+    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+<!-- NOVA_DEDUP_UI_END -->
+<!-- NOVA_CLIP_FIX_START -->
+<style>
+  #nova-dock-media {
+    position: fixed;
+    z-index: 999999;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    margin: 0;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .nova-media-btn {
+    padding: 0;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #cbd5e1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s ease, transform 0.15s ease;
+  }
+  .nova-media-btn:hover {
+    color: #ffffff;
+    transform: scale(1.06);
+  }
+  .nova-media-btn.recording {
+    color: #f87171 !important;
+  }
+  .nova-clip-btn {
+    width: 44px;
+    height: 40px;
+  }
+  .nova-mic-btn {
+    width: 34px;
+    height: 36px;
+  }
+  .nova-clip-btn svg {
+    width: 38px;
+    height: 36px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .nova-mic-btn svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  #nova-media-chips {
+    position: fixed;
+    right: 24px;
+    bottom: 76px;
+    z-index: 999999;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    max-width: 520px;
+    pointer-events: none;
+  }
+  .nova-media-chip {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, .96);
+    border: 1px solid rgba(56, 189, 248, .55);
+    color: #e2e8f0;
+    font-size: 11px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .nova-media-chip button {
+    border: none;
+    background: transparent;
+    color: #fca5a5;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 0;
+  }
+</style>
+<script>
+(function () {
+  const queue = [];
+  let rec = null;
+  let recording = false;
+
+  const SVG_CLIP_GRUESO =
+    '<svg viewBox="0 0 28 28" aria-hidden="true">' +
+    '<path d="M19.5 7.5L10.2 16.8a2.3 2.3 0 0 0 3.25 3.25l10.2-10.2a5.2 5.2 0 0 0-7.35-7.35L5.6 13.2a8.1 8.1 0 0 0 11.45 11.45l8.85-8.85"/>' +
+    '</svg>';
+
+  const SVG_MIC =
+    '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<rect x="9" y="2" width="6" height="12" rx="3"/>' +
+    '<path d="M5 10v1a7 7 0 0 0 14 0v-1"/>' +
+    '<line x1="12" y1="18" x2="12" y2="22"/>' +
+    '<line x1="8" y1="22" x2="16" y2="22"/>' +
+    '</svg>';
+
+  function hideLimpiar() {
+    [...document.querySelectorAll('button, a, [role="button"]')].forEach(el => {
+      if (el.closest('#nova-dock-media, #nova-media-chips')) return;
+      if (/^limpiar$/i.test((el.textContent || '').trim())) {
+        el.style.display = 'none';
+        el.setAttribute('disabled', 'disabled');
+      }
+    });
+  }
+
+  function findInput() {
+    return [...document.querySelectorAll('textarea, input[type="text"]')].find(el => {
+      if (el.id === 'nova-fut-search' || el.closest('#nova-fut-dock')) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 160 && r.height > 24 && r.top > window.innerHeight * 0.6;
+    }) || document.querySelector('textarea, input[type="text"]:not(#nova-fut-search)');
+  }
+
+  function appendText(text) {
+    const inp = findInput();
+    if (!inp) return;
+    const sep = inp.value && !inp.value.endsWith('\n') ? '\n' : '';
+    inp.value = (inp.value || '') + sep + text;
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    inp.focus();
+  }
+
+  function renderChips() {
+    let host = document.getElementById('nova-media-chips');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'nova-media-chips';
+      document.body.appendChild(host);
+    }
+    host.innerHTML = '';
+    queue.forEach((f, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'nova-media-chip';
+      chip.textContent = f.name;
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.textContent = '×';
+      x.addEventListener('click', () => {
+        queue.splice(idx, 1);
+        renderChips();
+      });
+      chip.appendChild(x);
+      host.appendChild(chip);
+    });
+  }
+
+  function alignToSendBtn() {
+    const wrap = document.getElementById('nova-dock-media');
+    if (!wrap) return;
+    const sendBtn = [...document.querySelectorAll('button')].find(b =>
+      !b.closest('#nova-dock-media') &&
+      /enviar|send/i.test((b.textContent || '').trim()) &&
+      b.getBoundingClientRect().top > window.innerHeight * 0.6
+    );
+    if (!sendBtn) return;
+    const r = sendBtn.getBoundingClientRect();
+    const h = wrap.offsetHeight || 40;
+    const w = wrap.offsetWidth || 92;
+    wrap.style.top = Math.round(r.top + (r.height - h) / 2) + 'px';
+    wrap.style.bottom = 'auto';
+    wrap.style.left = Math.round(r.left - w - 12) + 'px';
+    wrap.style.right = 'auto';
+  }
+
+  function mountMediaDock() {
+    document.querySelectorAll('#nova-dock-media').forEach((el, i) => { if (i > 0) el.remove(); });
+    let wrap = document.getElementById('nova-dock-media');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'nova-dock-media';
+
+      const picker = document.createElement('input');
+      picker.type = 'file';
+      picker.multiple = true;
+      picker.accept = '*/*';
+      picker.style.display = 'none';
+
+      const clipBtn = document.createElement('button');
+      clipBtn.type = 'button';
+      clipBtn.className = 'nova-media-btn nova-clip-btn';
+      clipBtn.title = 'Adjuntar archivo';
+      clipBtn.setAttribute('aria-label', 'Adjuntar archivo');
+      clipBtn.innerHTML = SVG_CLIP_GRUESO;
+      clipBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        picker.click();
+      });
+
+      picker.addEventListener('change', () => {
+        [...(picker.files || [])].forEach(f => {
+          queue.push({ name: f.name });
+          appendText('[Archivo: ' + f.name + ']');
+        });
+        renderChips();
+        picker.value = '';
+      });
+
+      const micBtn = document.createElement('button');
+      micBtn.type = 'button';
+      micBtn.className = 'nova-media-btn nova-mic-btn';
+      micBtn.title = 'Dictar por audio';
+      micBtn.setAttribute('aria-label', 'Dictar audio');
+      micBtn.innerHTML = SVG_MIC;
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      micBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!SpeechRec) {
+          picker.accept = 'audio/*';
+          picker.click();
+          picker.accept = '*/*';
+          return;
+        }
+        if (recording && rec) {
+          rec.stop();
+          return;
+        }
+        rec = new SpeechRec();
+        rec.lang = 'es-ES';
+        rec.interimResults = false;
+        rec.onstart = () => { recording = true; micBtn.classList.add('recording'); };
+        rec.onresult = (ev) => {
+          const spoken = ev.results?.[0]?.[0]?.transcript || '';
+          if (spoken) appendText(spoken);
+        };
+        rec.onend = () => { recording = false; micBtn.classList.remove('recording'); };
+        rec.onerror = () => { recording = false; micBtn.classList.remove('recording'); };
+        rec.start();
+      });
+
+      wrap.append(clipBtn, micBtn, picker);
+      document.body.appendChild(wrap);
+    }
+    alignToSendBtn();
+  }
+
+  window.addEventListener('resize', alignToSendBtn);
+  window.addEventListener('load', () => {
+    mountMediaDock();
+    hideLimpiar();
+    setTimeout(() => { mountMediaDock(); hideLimpiar(); }, 400);
+  });
+  setInterval(() => {
+    mountMediaDock();
+    hideLimpiar();
+  }, 1200);
+})();
+</script>
+<!-- NOVA_CLIP_FIX_END -->
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
